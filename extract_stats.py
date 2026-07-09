@@ -2440,7 +2440,12 @@ function calcFilteredPlanCost(filteredDates) {
   const maxDate = filteredDates[filteredDates.length - 1];
   let cost = 0;
   // Sum plan costs for periods that overlap with the filtered date range
-  const allPeriods = (D.plan.periods || []).concat(D.plan.current_billing ? [D.plan.current_billing] : []);
+  const cb = D.plan.current_billing;
+  // Exclude historical periods that overlap the current billing cycle — it is
+  // already appended below, and counting both double-charges the current month.
+  const allPeriods = (D.plan.periods || [])
+    .filter(p => !cb || (p.end || p.period_end) < cb.period_start)
+    .concat(cb ? [cb] : []);
   allPeriods.forEach(p => {
     const pStart = p.start || p.period_start;
     const pEnd = p.end || p.period_end;
