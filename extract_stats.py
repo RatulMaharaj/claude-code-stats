@@ -190,6 +190,23 @@ PLAN_HISTORY = CONFIG.get("plan_history", [])
 
 # ── Pricing (USD per 1M tokens) ───────────────────────────────────────────
 PRICING = {
+    # Claude 5
+    "claude-fable-5": {
+        "input": 10.00, "output": 50.00,
+        "cache_read": 1.00, "cache_write_5m": 12.50, "cache_write_1h": 20.00,
+        "display": "Fable 5"
+    },
+    "claude-sonnet-5": {
+        "input": 3.00, "output": 15.00,
+        "cache_read": 0.30, "cache_write_5m": 3.75, "cache_write_1h": 6.00,
+        "display": "Sonnet 5"
+    },
+    # Claude 4.8
+    "claude-opus-4-8": {
+        "input": 5.00, "output": 25.00,
+        "cache_read": 0.50, "cache_write_5m": 6.25, "cache_write_1h": 10.00,
+        "display": "Opus 4.8"
+    },
     # Claude 4.7
     "claude-opus-4-7": {
         "input": 5.00, "output": 25.00,
@@ -1953,21 +1970,21 @@ def _get_html_template():
 <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
 <style>
 :root {
-  --bg: #0f1117;
-  --bg2: #1a1d27;
-  --bg3: #242836;
-  --border: #2d3348;
-  --text: #e2e8f0;
-  --text2: #94a3b8;
-  --accent: #6366f1;
-  --accent2: #818cf8;
-  --green: #22c55e;
-  --orange: #f59e0b;
-  --red: #ef4444;
-  --blue: #3b82f6;
-  --purple: #a855f7;
-  --cyan: #06b6d4;
-  --pink: #ec4899;
+  --bg: #FAF9F5;
+  --bg2: #F0EEE6;
+  --bg3: #E8E6DC;
+  --border: #DDD9CE;
+  --text: #3D3929;
+  --text2: #83827D;
+  --accent: #D97757;
+  --accent2: #BD5D3A;
+  --green: #C96442;
+  --orange: #D97757;
+  --red: #9C4A2A;
+  --blue: #E29373;
+  --purple: #8A4123;
+  --cyan: #EBAF93;
+  --pink: #F3CBB7;
 }
 * { margin:0; padding:0; box-sizing:border-box; }
 body { background:var(--bg); color:var(--text); font-family:'Segoe UI',system-ui,-apple-system,sans-serif; font-size:14px; }
@@ -2038,9 +2055,9 @@ body { background:var(--bg); color:var(--text); font-family:'Segoe UI',system-ui
 .session-card .tools { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
 .session-card .tool-tag { background:var(--bg3); padding:2px 8px; border-radius:4px; font-size:11px; color:var(--text2); }
 .model-badge { display:inline-block; padding:2px 8px; border-radius:4px; font-size:11px; font-weight:600; }
-.model-badge.opus { background:rgba(168,85,247,0.2); color:var(--purple); }
-.model-badge.sonnet { background:rgba(59,130,246,0.2); color:var(--blue); }
-.model-badge.haiku { background:rgba(34,197,94,0.2); color:var(--green); }
+.model-badge.opus { background:rgba(138,65,35,0.2); color:var(--purple); }
+.model-badge.sonnet { background:rgba(226,147,115,0.2); color:var(--blue); }
+.model-badge.haiku { background:rgba(201,100,66,0.2); color:var(--green); }
 .source-badge { display:inline-block; padding:2px 8px; border-radius:4px; font-size:10px; font-weight:500; letter-spacing:0.3px; margin-left:6px; vertical-align:middle; }
 
 .pagination { display:flex; gap:8px; justify-content:center; margin-top:16px; align-items:center; }
@@ -2089,8 +2106,8 @@ body { background:var(--bg); color:var(--text); font-family:'Segoe UI',system-ui
 .sidebar-row .label::after { content:':'; margin-right:0.5em; }
 .sidebar-row .val { font-weight:600; font-variant-numeric:tabular-nums; }
 .plugin-status { display:inline-block; padding:2px 8px; border-radius:4px; font-size:11px; font-weight:600; }
-.plugin-status.active { background:rgba(34,197,94,0.2); color:var(--green); }
-.plugin-status.inactive { background:rgba(239,68,68,0.2); color:var(--red); }
+.plugin-status.active { background:rgba(201,100,66,0.2); color:var(--green); }
+.plugin-status.inactive { background:rgba(156,74,42,0.2); color:var(--red); }
 
 /* Activity Heatmap */
 .heatmap-container { margin-bottom:20px; }
@@ -2211,9 +2228,9 @@ body { background:var(--bg); color:var(--text); font-family:'Segoe UI',system-ui
       <div class="heatmap-legend">
         <span>Less</span>
         <div class="cell" style="background:var(--bg3)"></div>
-        <div class="cell" style="background:rgba(99,102,241,0.2)"></div>
-        <div class="cell" style="background:rgba(99,102,241,0.4)"></div>
-        <div class="cell" style="background:rgba(99,102,241,0.7)"></div>
+        <div class="cell" style="background:rgba(217,119,87,0.2)"></div>
+        <div class="cell" style="background:rgba(217,119,87,0.4)"></div>
+        <div class="cell" style="background:rgba(217,119,87,0.7)"></div>
         <div class="cell" style="background:var(--accent)"></div>
         <span>More</span>
       </div>
@@ -2386,19 +2403,20 @@ function escHtml(s) {
 }
 
 const MODEL_COLORS = {
-  'Opus 4.7': '#c084fc', 'Opus 4.6': '#a855f7', 'Opus 4.5': '#7c3aed',
-  'Sonnet 4.5': '#3b82f6', 'Haiku 4.5': '#22c55e',
-  'Unknown': '#6b7280'
+  'Fable 5': '#D97757', 'Opus 4.8': '#9C4A2A',
+  'Opus 4.7': '#BD5D3A', 'Opus 4.6': '#8A4123', 'Opus 4.5': '#7A3B22',
+  'Sonnet 5': '#EBAF93', 'Sonnet 4.6': '#E8C4AE', 'Sonnet 4.5': '#E29373', 'Haiku 4.5': '#C96442',
+  'Unknown': '#B8B2A7'
 };
 
 const SOURCE_COLORS = [
-  {bg:'rgba(245,158,11,0.15)', fg:'#f59e0b'},
-  {bg:'rgba(6,182,212,0.15)', fg:'#06b6d4'},
-  {bg:'rgba(168,85,247,0.15)', fg:'#a855f7'},
-  {bg:'rgba(34,197,94,0.15)', fg:'#22c55e'},
-  {bg:'rgba(239,68,68,0.15)', fg:'#ef4444'},
-  {bg:'rgba(59,130,246,0.15)', fg:'#3b82f6'},
-  {bg:'rgba(236,72,153,0.15)', fg:'#ec4899'},
+  {bg:'rgba(217,119,87,0.15)', fg:'#D97757'},
+  {bg:'rgba(235,175,147,0.15)', fg:'#EBAF93'},
+  {bg:'rgba(138,65,35,0.15)', fg:'#8A4123'},
+  {bg:'rgba(201,100,66,0.15)', fg:'#C96442'},
+  {bg:'rgba(156,74,42,0.15)', fg:'#9C4A2A'},
+  {bg:'rgba(226,147,115,0.15)', fg:'#E29373'},
+  {bg:'rgba(243,203,183,0.15)', fg:'#F3CBB7'},
 ];
 const _sourceColorMap = {};
 function sourceColor(label) {
@@ -2417,7 +2435,7 @@ function makeSourceBadge(label) {
   return span;
 }
 
-Chart.defaults.color = '#94a3b8';
+Chart.defaults.color = '#83827D';
 Chart.defaults.borderColor = '#1e293b';
 
 const scaleDefaults = {
@@ -2431,7 +2449,7 @@ const charts = {};
 let currentDays = 0;
 let anonMode = false;
 let agentTypesChartInstance, agentDescsChartInstance, errorByCatChartInstance, errorByToolChartInstance;
-const chartColors = ['#6366f1','#22c55e','#f59e0b','#ef4444','#a855f7','#06b6d4','#ec4899','#3b82f6','#f97316','#14b8a6'];
+const chartColors = ['#D97757','#BD5D3A','#9C4A2A','#7A3B22','#E08056','#E29373','#EBAF93','#F3CBB7','#C96442','#D9A38C'];
 let currentProjectFilter = '';
 
 function calcFilteredPlanCost(filteredDates) {
@@ -2440,7 +2458,12 @@ function calcFilteredPlanCost(filteredDates) {
   const maxDate = filteredDates[filteredDates.length - 1];
   let cost = 0;
   // Sum plan costs for periods that overlap with the filtered date range
-  const allPeriods = (D.plan.periods || []).concat(D.plan.current_billing ? [D.plan.current_billing] : []);
+  const cb = D.plan.current_billing;
+  // Exclude historical periods that overlap the current billing cycle — it is
+  // already appended below, and counting both double-charges the current month.
+  const allPeriods = (D.plan.periods || [])
+    .filter(p => !cb || (p.end || p.period_end) < cb.period_start)
+    .concat(cb ? [cb] : []);
   allPeriods.forEach(p => {
     const pStart = p.start || p.period_start;
     const pEnd = p.end || p.period_end;
@@ -2784,13 +2807,13 @@ function renderCosts() {
       datasets: models.map(m => ({
         label: m,
         data: F.daily_costs.map(d => d[m] || 0),
-        backgroundColor: MODEL_COLORS[m] || '#6b7280',
+        backgroundColor: MODEL_COLORS[m] || '#B8B2A7',
         borderRadius: 2,
       }))
     },
     options: {
       responsive: true, maintainAspectRatio: false,
-      plugins: { legend: { labels: { color: '#94a3b8' } }, tooltip: { mode: 'index', intersect: false } },
+      plugins: { legend: { labels: { color: '#83827D' } }, tooltip: { mode: 'index', intersect: false } },
       scales: { x: { ...scaleDefaults.x, stacked: true }, y: { ...scaleDefaults.y, stacked: true, title: { display: true, text: 'USD', color: '#64748b' } } }
     }
   });
@@ -2800,10 +2823,10 @@ function renderCosts() {
     data: {
       labels: F.cumulative_costs.map(d => d.date),
       datasets: [{ label: D.locale.costs.cumulative_label, data: F.cumulative_costs.map(d => d.cost),
-        borderColor: '#f59e0b', backgroundColor: 'rgba(245,158,11,0.1)', fill: true, tension: 0.3, pointRadius: 2 }]
+        borderColor: '#D97757', backgroundColor: 'rgba(217,119,87,0.1)', fill: true, tension: 0.3, pointRadius: 2 }]
     },
     options: { responsive: true, maintainAspectRatio: false,
-      plugins: { legend: { labels: { color: '#94a3b8' } } },
+      plugins: { legend: { labels: { color: '#83827D' } } },
       scales: { x: scaleDefaults.x, y: { ...scaleDefaults.y, title: { display: true, text: 'USD', color: '#64748b' } } } }
   });
 
@@ -2812,10 +2835,10 @@ function renderCosts() {
     data: {
       labels: F.model_summary.map(m => m.model),
       datasets: [{ data: F.model_summary.map(m => m.cost),
-        backgroundColor: F.model_summary.map(m => MODEL_COLORS[m.model] || '#6b7280'), borderWidth: 0 }]
+        backgroundColor: F.model_summary.map(m => MODEL_COLORS[m.model] || '#B8B2A7'), borderWidth: 0 }]
     },
     options: { responsive: true, maintainAspectRatio: false,
-      plugins: { legend: { position: 'bottom', labels: { color: '#94a3b8', padding: 16 } },
+      plugins: { legend: { position: 'bottom', labels: { color: '#83827D', padding: 16 } },
         tooltip: { callbacks: { label: ctx => ctx.label + ': ' + fmtUSD(ctx.raw) + ' (' + (F.kpi.total_cost > 0 ? (ctx.raw / F.kpi.total_cost * 100).toFixed(1) : '0.0') + '%)' } } } }
   });
 
@@ -2825,7 +2848,7 @@ function renderCosts() {
     data: {
       labels: ['Input', 'Output', 'Cache Read', 'Cache Write'],
       datasets: [{ data: [cbt.input, cbt.output, cbt.cache_read, cbt.cache_write],
-        backgroundColor: ['#3b82f6', '#a855f7', '#22c55e', '#f59e0b'], borderRadius: 6 }]
+        backgroundColor: ['#E29373', '#8A4123', '#C96442', '#D97757'], borderRadius: 6 }]
     },
     options: { responsive: true, maintainAspectRatio: false, indexAxis: 'y',
       plugins: { legend: { display: false } },
@@ -2888,9 +2911,9 @@ function renderHeatmap() {
     if (m > 0 && maxMsg > 0) {
       const r = m/maxMsg;
       if (r > 0.7) bg = 'var(--accent)';
-      else if (r > 0.4) bg = 'rgba(99,102,241,0.7)';
-      else if (r > 0.2) bg = 'rgba(99,102,241,0.4)';
-      else bg = 'rgba(99,102,241,0.2)';
+      else if (r > 0.4) bg = 'rgba(217,119,87,0.7)';
+      else if (r > 0.2) bg = 'rgba(217,119,87,0.4)';
+      else bg = 'rgba(217,119,87,0.2)';
     }
     cw.push('<div class="heatmap-cell" style="background:'+bg+'" data-tip="'+k+': '+m+' messages"></div>');
     if (d.getDay()===0) { while(cw.length<7) cw.push('<div class="heatmap-cell" style="background:transparent"></div>'); weeks.push(cw); cw=[]; }
@@ -2923,9 +2946,9 @@ function renderActivity() {
   charts.dailyMsgs = new Chart(document.getElementById('chartDailyMsgs'), {
     type: 'bar',
     data: { labels: F.daily_messages.map(d => d.date),
-      datasets: [{ label: D.locale.activity.messages_label, data: F.daily_messages.map(d => d.messages), backgroundColor: '#6366f1', borderRadius: 3 }] },
+      datasets: [{ label: D.locale.activity.messages_label, data: F.daily_messages.map(d => d.messages), backgroundColor: '#D97757', borderRadius: 3 }] },
     options: { responsive: true, maintainAspectRatio: false,
-      plugins: { legend: { labels: { color: '#94a3b8' } } }, scales: scaleDefaults }
+      plugins: { legend: { labels: { color: '#83827D' } } }, scales: scaleDefaults }
   });
 
   const maxHourly = Math.max(...F.hourly_distribution.map(x => x.messages || 1));
@@ -2933,8 +2956,8 @@ function renderActivity() {
     type: 'polarArea',
     data: { labels: F.hourly_distribution.map(h => h.hour + ':00'),
       datasets: [{ data: F.hourly_distribution.map(h => h.messages),
-        backgroundColor: F.hourly_distribution.map(h => 'rgba(99,102,241,' + (0.3 + 0.7 * (h.messages / maxHourly)) + ')'),
-        borderWidth: 1, borderColor: '#2d3348' }] },
+        backgroundColor: F.hourly_distribution.map(h => 'rgba(217,119,87,' + (0.3 + 0.7 * (h.messages / maxHourly)) + ')'),
+        borderWidth: 1, borderColor: '#DDD9CE' }] },
     options: { responsive: true, maintainAspectRatio: false,
       plugins: { legend: { display: false } },
       scales: { r: { ticks: { color: '#64748b', backdropColor: 'transparent' }, grid: { color: '#1e293b' } } } }
@@ -2944,7 +2967,7 @@ function renderActivity() {
     type: 'bar',
     data: { labels: F.weekday_distribution.map(d => d.day),
       datasets: [{ label: D.locale.activity.messages_label, data: F.weekday_distribution.map(d => d.messages),
-        backgroundColor: F.weekday_distribution.map((d, i) => i >= 5 ? '#f59e0b' : '#6366f1'), borderRadius: 4 }] },
+        backgroundColor: F.weekday_distribution.map((d, i) => i >= 5 ? '#D97757' : '#D97757'), borderRadius: 4 }] },
     options: { responsive: true, maintainAspectRatio: false,
       plugins: { legend: { display: false } }, scales: scaleDefaults }
   });
@@ -2952,9 +2975,9 @@ function renderActivity() {
   charts.dailySessions = new Chart(document.getElementById('chartDailySessions'), {
     type: 'bar',
     data: { labels: F.daily_messages.map(d => d.date),
-      datasets: [{ label: D.locale.activity.sessions_label, data: F.daily_messages.map(d => d.sessions), backgroundColor: '#06b6d4', borderRadius: 3 }] },
+      datasets: [{ label: D.locale.activity.sessions_label, data: F.daily_messages.map(d => d.sessions), backgroundColor: '#EBAF93', borderRadius: 3 }] },
     options: { responsive: true, maintainAspectRatio: false,
-      plugins: { legend: { labels: { color: '#94a3b8' } } }, scales: scaleDefaults }
+      plugins: { legend: { labels: { color: '#83827D' } } }, scales: scaleDefaults }
   });
   renderHeatmap();
 }
@@ -2965,7 +2988,7 @@ function renderProjects() {
   charts.projectCost = new Chart(document.getElementById('chartProjectCost'), {
     type: 'bar',
     data: { labels: top.map(p => anonMode ? anonName(p.name) : p.name.split('/').pop()),
-      datasets: [{ label: D.locale.projects.top15_label, data: top.map(p => p.cost), backgroundColor: '#6366f1', borderRadius: 4 }] },
+      datasets: [{ label: D.locale.projects.top15_label, data: top.map(p => p.cost), backgroundColor: '#D97757', borderRadius: 4 }] },
     options: { responsive: true, maintainAspectRatio: false, indexAxis: 'y',
       plugins: { legend: { display: false } },
       scales: { x: { ...scaleDefaults.x, title: { display: true, text: 'USD', color: '#64748b' } },
@@ -3462,12 +3485,12 @@ function renderPlan() {
     data: {
       labels: periodLabels,
       datasets: [
-        {label: D.locale.plan.api_cost_label, data: plan.periods.map(p => p.api_cost), backgroundColor: 'rgba(245,158,11,0.7)', borderRadius: 4},
-        {label: D.locale.plan.plan_cost_label, data: plan.periods.map(p => p.plan_cost_usd), backgroundColor: 'rgba(99,102,241,0.7)', borderRadius: 4},
+        {label: D.locale.plan.api_cost_label, data: plan.periods.map(p => p.api_cost), backgroundColor: 'rgba(217,119,87,0.7)', borderRadius: 4},
+        {label: D.locale.plan.plan_cost_label, data: plan.periods.map(p => p.plan_cost_usd), backgroundColor: 'rgba(217,119,87,0.7)', borderRadius: 4},
       ]
     },
     options: { responsive: true, maintainAspectRatio: false,
-      plugins: { legend: { labels: { color: '#94a3b8' } } },
+      plugins: { legend: { labels: { color: '#83827D' } } },
       scales: { x: scaleDefaults.x, y: { ...scaleDefaults.y, title: { display: true, text: 'USD', color: '#64748b' } } } }
   });
 
@@ -3476,7 +3499,7 @@ function renderPlan() {
     data: {
       labels: periodLabels,
       datasets: [{ label: D.locale.plan.api_cost_per_day_label, data: plan.periods.map(p => p.cost_per_day),
-        backgroundColor: plan.periods.map(p => p.plan === 'Max' ? 'rgba(34,197,94,0.7)' : 'rgba(245,158,11,0.7)'),
+        backgroundColor: plan.periods.map(p => p.plan === 'Max' ? 'rgba(201,100,66,0.7)' : 'rgba(217,119,87,0.7)'),
         borderRadius: 4 }]
     },
     options: { responsive: true, maintainAspectRatio: false,
@@ -3551,7 +3574,7 @@ function renderInsights() {
         datasets: [{ data: storageItems.map(s => s.size_mb),
           backgroundColor: storageItems.map((_, i) => 'hsl(' + (i * 40 + 200) + ',55%,50%)'), borderWidth: 0 }] },
       options: { responsive: true, maintainAspectRatio: false,
-        plugins: { legend: { position: 'right', labels: { color: '#94a3b8', padding: 8, font: { size: 11 } } },
+        plugins: { legend: { position: 'right', labels: { color: '#83827D', padding: 8, font: { size: 11 } } },
           tooltip: { callbacks: { label: ctx => ctx.label + ': ' + ctx.raw + ' MB' } } } }
     });
   }
@@ -3660,7 +3683,7 @@ function renderInsights() {
     skillsEl.innerHTML = D.skill_summary.map(s =>
       '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-bottom:1px solid var(--border)">' +
       '<span style="font-size:13px;color:var(--text)">' + escHtml(s.name) + '</span>' +
-      '<span class="tool-tag" style="background:rgba(168,85,247,0.2);color:var(--purple)">' + s.count + 'x</span>' +
+      '<span class="tool-tag" style="background:rgba(138,65,35,0.2);color:var(--purple)">' + s.count + 'x</span>' +
       '</div>'
     ).join('');
   } else if (skillsEl) {
@@ -3675,7 +3698,7 @@ function renderInsights() {
       const event = parts[0] || '';
       const name = parts.slice(1).join(':') || h.name;
       return '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-bottom:1px solid var(--border)">' +
-        '<div><span class="model-badge" style="background:rgba(245,158,11,0.2);color:var(--orange);font-size:10px;margin-right:6px">' + escHtml(event) + '</span><span style="font-size:13px">' + escHtml(name) + '</span></div>' +
+        '<div><span class="model-badge" style="background:rgba(217,119,87,0.2);color:var(--orange);font-size:10px;margin-right:6px">' + escHtml(event) + '</span><span style="font-size:13px">' + escHtml(name) + '</span></div>' +
         '<span class="tool-tag">' + h.count + 'x</span>' +
         '</div>';
     }).join('');
@@ -3719,9 +3742,9 @@ function renderInsights() {
       type: 'line',
       data: {
         labels: errDates,
-        datasets: [{ label: 'Error Rate (%)', data: errRates, borderColor: '#ef4444', backgroundColor: 'rgba(239,68,68,0.1)', fill:true, tension:0.3 }]
+        datasets: [{ label: 'Error Rate (%)', data: errRates, borderColor: '#9C4A2A', backgroundColor: 'rgba(156,74,42,0.1)', fill:true, tension:0.3 }]
       },
-      options: { responsive:true, plugins:{legend:{labels:{color:'#e2e8f0'}}}, scales:{ x:{ticks:{color:'#94a3b8',maxTicksLimit:15}}, y:{ticks:{color:'#94a3b8'}, beginAtZero:true} } }
+      options: { responsive:true, plugins:{legend:{labels:{color:'#3D3929'}}}, scales:{ x:{ticks:{color:'#83827D',maxTicksLimit:15}}, y:{ticks:{color:'#83827D'}, beginAtZero:true} } }
     });
   }
 }
@@ -3742,7 +3765,7 @@ function renderAgentsTab() {
         labels: atd.map(d => d.type),
         datasets: [{ data: atd.map(d => d.count), backgroundColor: chartColors }]
       },
-      options: { responsive:true, plugins:{ legend:{ position:'right', labels:{color:'#e2e8f0',font:{size:11}} } } }
+      options: { responsive:true, plugins:{ legend:{ position:'right', labels:{color:'#3D3929',font:{size:11}} } } }
     });
   }
 
@@ -3754,9 +3777,9 @@ function renderAgentsTab() {
       type: 'bar',
       data: {
         labels: tds.map(d => d.desc.length > 30 ? d.desc.slice(0,30)+'...' : d.desc),
-        datasets: [{ data: tds.map(d => d.count), backgroundColor: 'rgba(99,102,241,0.7)', borderRadius:4 }]
+        datasets: [{ data: tds.map(d => d.count), backgroundColor: 'rgba(217,119,87,0.7)', borderRadius:4 }]
       },
-      options: { indexAxis:'y', responsive:true, plugins:{legend:{display:false}}, scales:{ x:{ticks:{color:'#94a3b8'}}, y:{ticks:{color:'#94a3b8',font:{size:10}}} } }
+      options: { indexAxis:'y', responsive:true, plugins:{legend:{display:false}}, scales:{ x:{ticks:{color:'#83827D'}}, y:{ticks:{color:'#83827D',font:{size:10}}} } }
     });
   }
 
@@ -3786,13 +3809,13 @@ function renderAgentsTab() {
         '<div><div style="font-size:24px;font-weight:700">'+pct+'%</div><div style="color:var(--text2);font-size:12px">__L_agents_task_completion__</div></div>' +
       '</div>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
-        '<span class="tag" style="background:rgba(34,197,94,0.15);color:var(--green)">\\u2713 '+tasks.completed+' completed</span>' +
-        '<span class="tag" style="background:rgba(99,102,241,0.15);color:var(--accent2)">\\u25B6 '+(tasks.in_progress||0)+' in progress</span>' +
+        '<span class="tag" style="background:rgba(201,100,66,0.15);color:var(--green)">\\u2713 '+tasks.completed+' completed</span>' +
+        '<span class="tag" style="background:rgba(217,119,87,0.15);color:var(--accent2)">\\u25B6 '+(tasks.in_progress||0)+' in progress</span>' +
         '<span class="tag" style="background:rgba(148,163,184,0.15);color:var(--text2)">\\u25CB '+(tasks.pending||0)+' pending</span>' +
       '</div>';
     new Chart(document.getElementById('taskDonut'), {
       type: 'doughnut',
-      data: { labels:['Completed','Pending','In Progress'], datasets:[{data:[tasks.completed,tasks.pending||0,tasks.in_progress||0], backgroundColor:['#22c55e','#94a3b8','#6366f1']}] },
+      data: { labels:['Completed','Pending','In Progress'], datasets:[{data:[tasks.completed,tasks.pending||0,tasks.in_progress||0], backgroundColor:['#C96442','#83827D','#D97757']}] },
       options: { cutout:'70%', responsive:true, plugins:{legend:{display:false}} }
     });
   } else {
@@ -3816,14 +3839,14 @@ function renderAgentsTab() {
   const ebc = es.by_category || [];
   if (errorByCatChartInstance) errorByCatChartInstance.destroy();
   if (ebc.length > 0) {
-    const errColors = ['#ef4444','#f97316','#eab308','#22c55e','#06b6d4','#6366f1','#a855f7','#ec4899','#64748b','#78716c','#84cc16','#14b8a6','#f43f5e'];
+    const errColors = ['#9C4A2A','#E08056','#eab308','#C96442','#EBAF93','#D97757','#8A4123','#F3CBB7','#64748b','#78716c','#84cc16','#D9A38C','#f43f5e'];
     errorByCatChartInstance = new Chart(document.getElementById('errorByCategoryChart'), {
       type: 'doughnut',
       data: {
         labels: ebc.map(e => catLabels[e.category] || e.category),
         datasets: [{ data: ebc.map(e => e.count), backgroundColor: errColors }]
       },
-      options: { responsive:true, plugins:{ legend:{ position:'right', labels:{color:'#e2e8f0',font:{size:11}} } } }
+      options: { responsive:true, plugins:{ legend:{ position:'right', labels:{color:'#3D3929',font:{size:11}} } } }
     });
   }
 
@@ -3835,9 +3858,9 @@ function renderAgentsTab() {
       type: 'bar',
       data: {
         labels: ebt.map(e => e.tool),
-        datasets: [{ data: ebt.map(e => e.count), backgroundColor: 'rgba(239,68,68,0.7)', borderRadius:4 }]
+        datasets: [{ data: ebt.map(e => e.count), backgroundColor: 'rgba(156,74,42,0.7)', borderRadius:4 }]
       },
-      options: { indexAxis:'y', responsive:true, plugins:{legend:{display:false}}, scales:{ x:{ticks:{color:'#94a3b8'}}, y:{ticks:{color:'#94a3b8',font:{size:11}}} } }
+      options: { indexAxis:'y', responsive:true, plugins:{legend:{display:false}}, scales:{ x:{ticks:{color:'#83827D'}}, y:{ticks:{color:'#83827D',font:{size:11}}} } }
     });
   }
 }
@@ -3912,7 +3935,7 @@ document.addEventListener('keydown', function(e) {
 });
 </script>
 <div style="text-align:center;padding:24px 0 8px;color:#475569;font-size:11px;">v__VERSION__</div>
-<div style="text-align:center;padding:0 0 16px;color:#64748b;font-size:10px;">Contains private data &mdash; do not share publicly | Press F2 to toggle anonymization | <a href="https://github.com/AeternaLabsHQ/claude-code-stats" style="color:#818cf8" target="_blank">GitHub</a></div>
+<div style="text-align:center;padding:0 0 16px;color:#64748b;font-size:10px;">Contains private data &mdash; do not share publicly | Press F2 to toggle anonymization | <a href="https://github.com/AeternaLabsHQ/claude-code-stats" style="color:#BD5D3A" target="_blank">GitHub</a></div>
 </body>
 </html>'''
 
@@ -4118,7 +4141,7 @@ def _get_session_html_template():
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/styles/github-dark.min.css">
 <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11.9.0/build/highlight.min.js"></script>
 <style>
-:root { --bg:#0f1117; --bg2:#1a1d27; --bg3:#242836; --border:#2d3348; --text:#e2e8f0; --text2:#94a3b8; --accent:#6366f1; --accent2:#818cf8; --green:#22c55e; --orange:#f59e0b; --red:#ef4444; --blue:#3b82f6; --purple:#a855f7; --cyan:#06b6d4; --amber:#f59e0b; }
+:root { --bg:#FAF9F5; --bg2:#F0EEE6; --bg3:#E8E6DC; --border:#DDD9CE; --text:#3D3929; --text2:#83827D; --accent:#D97757; --accent2:#BD5D3A; --green:#C96442; --orange:#D97757; --red:#9C4A2A; --blue:#E29373; --purple:#8A4123; --cyan:#EBAF93; --amber:#D97757; }
 * { margin:0; padding:0; box-sizing:border-box; }
 body { background:var(--bg); color:var(--text); font-family:'Segoe UI',system-ui,-apple-system,sans-serif; font-size:14px; }
 a { color:var(--accent2); text-decoration:none; }
@@ -4129,9 +4152,9 @@ a:hover { text-decoration:underline; }
 .session-meta { display:flex; gap:16px; color:var(--text2); font-size:12px; flex-wrap:wrap; }
 .session-meta span { display:flex; align-items:center; gap:4px; }
 .model-badge { display:inline-block; padding:2px 8px; border-radius:4px; font-size:11px; font-weight:600; }
-.model-badge.opus { background:rgba(168,85,247,0.2); color:var(--purple); }
-.model-badge.sonnet { background:rgba(59,130,246,0.2); color:var(--blue); }
-.model-badge.haiku { background:rgba(34,197,94,0.2); color:var(--green); }
+.model-badge.opus { background:rgba(138,65,35,0.2); color:var(--purple); }
+.model-badge.sonnet { background:rgba(226,147,115,0.2); color:var(--blue); }
+.model-badge.haiku { background:rgba(201,100,66,0.2); color:var(--green); }
 .stats-bar { display:grid; grid-template-columns:repeat(6,1fr); gap:12px; padding:16px 24px; background:var(--bg2); border-bottom:1px solid var(--border); }
 .stat-card { text-align:center; }
 .stat-card .label { font-size:11px; color:var(--text2); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:4px; }
@@ -4165,10 +4188,10 @@ a:hover { text-decoration:underline; }
 .chat-toolbar .filter-btn.active + .filter-btn { border-left-color:var(--accent); }
 .chat-toolbar .copy-btn { margin-left:auto; padding:5px 12px; font-size:12px; font-weight:600; border:1px solid var(--border); background:var(--bg2); color:var(--text2); cursor:pointer; border-radius:6px; transition:all 0.15s; display:flex; align-items:center; gap:4px; }
 .chat-toolbar .copy-btn:hover { background:var(--bg3); color:var(--text); }
-.chat-toolbar .copy-btn.copied { background:rgba(34,197,94,0.15); border-color:var(--green); color:var(--green); }
+.chat-toolbar .copy-btn.copied { background:rgba(201,100,66,0.15); border-color:var(--green); color:var(--green); }
 .chat-messages { padding:20px 24px; }
 .msg { margin-bottom:16px; padding:12px 16px; border-radius:10px; }
-.msg.user { background:rgba(34,197,94,0.06); border:1px solid rgba(34,197,94,0.25); border-left:4px solid var(--green); }
+.msg.user { background:rgba(201,100,66,0.06); border:1px solid rgba(201,100,66,0.25); border-left:4px solid var(--green); }
 .msg.assistant { background:var(--bg3); border:1px solid var(--border); border-left:4px solid var(--purple); }
 .msg-header { display:flex; align-items:center; gap:8px; margin-bottom:8px; font-size:12px; }
 .msg-role { width:24px; height:24px; border-radius:6px; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; flex-shrink:0; }
@@ -4185,12 +4208,12 @@ a:hover { text-decoration:underline; }
 .tool-badge { background:var(--bg); padding:2px 8px; border-radius:4px; font-size:11px; color:var(--cyan); font-family:monospace; border:1px solid var(--border); max-width:350px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .msg-expand { color:var(--accent2); cursor:pointer; font-size:12px; margin-top:4px; }
 .marker { padding:6px 16px; margin-bottom:8px; font-size:11px; border-radius:6px; display:flex; align-items:center; gap:8px; }
-.marker.hook { background:rgba(245,158,11,0.1); border:1px solid rgba(245,158,11,0.3); color:var(--amber); }
-.marker.compaction { background:rgba(239,68,68,0.1); border:1px solid rgba(239,68,68,0.3); color:var(--red); }
-.marker.agent-dispatch { background:rgba(99,102,241,0.1); border:1px solid rgba(99,102,241,0.3); color:var(--accent2); cursor:pointer; flex-wrap:wrap; }
+.marker.hook { background:rgba(217,119,87,0.1); border:1px solid rgba(217,119,87,0.3); color:var(--amber); }
+.marker.compaction { background:rgba(156,74,42,0.1); border:1px solid rgba(156,74,42,0.3); color:var(--red); }
+.marker.agent-dispatch { background:rgba(217,119,87,0.1); border:1px solid rgba(217,119,87,0.3); color:var(--accent2); cursor:pointer; flex-wrap:wrap; }
 .marker.agent-dispatch .agent-prompt { display:none; width:100%; margin-top:8px; padding:8px 12px; background:var(--bg); border-radius:6px; font-size:12px; line-height:1.5; white-space:pre-wrap; word-break:break-word; color:var(--text); max-height:400px; overflow-y:auto; }
 .marker.agent-dispatch.expanded .agent-prompt { display:block; }
-.agent-type-badge { display:inline-block; padding:1px 6px; border-radius:3px; font-size:10px; font-weight:600; background:rgba(99,102,241,0.25); color:var(--accent2); margin-left:6px; }
+.agent-type-badge { display:inline-block; padding:1px 6px; border-radius:3px; font-size:10px; font-weight:600; background:rgba(217,119,87,0.25); color:var(--accent2); margin-left:6px; }
 .sidebar { padding:20px; max-height:calc(100vh - 180px); overflow-y:auto; }
 .sidebar-card { background:var(--bg2); border:1px solid var(--border); border-radius:10px; padding:16px; margin-bottom:12px; }
 .sidebar-card h4 { font-size:13px; font-weight:600; margin-bottom:10px; color:var(--text2); text-transform:uppercase; letter-spacing:0.5px; }
@@ -4318,7 +4341,7 @@ msgs.forEach((m,i) => {
       '<div class="msg-content" id="mc'+i+'">'+renderMd(display)+'</div>' +
       (isLong ? '<div class="msg-expand" data-idx="'+i+'">Show full message ('+(m.content.length/1000).toFixed(1)+'K chars)</div>' : '') +
       (m.tools && m.tools.length>0 ? '<div class="msg-tools">'+m.tools.map(t =>
-        '<span class="tool-badge"'+(t.name==='Agent'?' style="background:rgba(99,102,241,0.15);color:var(--accent2);border-color:var(--accent)"':'')+'>'
+        '<span class="tool-badge"'+(t.name==='Agent'?' style="background:rgba(217,119,87,0.15);color:var(--accent2);border-color:var(--accent)"':'')+'>'
         +escHtml(t.name)+(t.detail ? ' '+escHtml(t.detail) : '')+'</span>'
       ).join('')+'</div>' : '') +
     '</div>';
@@ -4503,7 +4526,7 @@ if (hooks.length>0) {
     '</div>';
 }
 if (sess.compaction_events && sess.compaction_events.length>0) {
-  sideHtml += '<div class="sidebar-card" style="border-color:rgba(245,158,11,0.3)"><h4 style="color:var(--amber)">Compaction Timeline</h4>' +
+  sideHtml += '<div class="sidebar-card" style="border-color:rgba(217,119,87,0.3)"><h4 style="color:var(--amber)">Compaction Timeline</h4>' +
     '<div class="compaction-timeline">' +
     sess.compaction_events.map(e => '<div class="compaction-event">'+fmtTime(e.timestamp)+'</div>').join('') +
     '</div></div>';
@@ -4617,7 +4640,7 @@ class SessionFlow {
       c.width = sz; c.height = sz;
       const g = c.getContext("2d");
       const gr = g.createRadialGradient(sz/2,sz/2,0,sz/2,sz/2,sz/2);
-      gr.addColorStop(0, "rgba(255,255,255,0.9)");
+      gr.addColorStop(0, "rgba(250,249,245,0.9)");
       gr.addColorStop(0.3, "rgba(" + rgb + ",0.4)");
       gr.addColorStop(1, "rgba(" + rgb + ",0)");
       g.fillStyle = gr; g.fillRect(0,0,sz,sz);
@@ -5943,7 +5966,7 @@ def _get_project_html_template():
 <title>Project Detail</title>
 <link rel="icon" type="image/png" href="../favicon.png">
 <style>
-:root { --bg:#0f1117; --bg2:#1a1d27; --bg3:#242836; --border:#2d3348; --text:#e2e8f0; --text2:#94a3b8; --accent:#6366f1; --accent2:#818cf8; --green:#22c55e; --orange:#f59e0b; --red:#ef4444; --blue:#3b82f6; --purple:#a855f7; --cyan:#06b6d4; --amber:#f59e0b; }
+:root { --bg:#FAF9F5; --bg2:#F0EEE6; --bg3:#E8E6DC; --border:#DDD9CE; --text:#3D3929; --text2:#83827D; --accent:#D97757; --accent2:#BD5D3A; --green:#C96442; --orange:#D97757; --red:#9C4A2A; --blue:#E29373; --purple:#8A4123; --cyan:#EBAF93; --amber:#D97757; }
 * { margin:0; padding:0; box-sizing:border-box; }
 body { background:var(--bg); color:var(--text); font-family:'Segoe UI',system-ui,-apple-system,sans-serif; font-size:14px; }
 a { color:var(--accent2); text-decoration:none; }
@@ -5967,9 +5990,9 @@ a:hover { text-decoration:underline; }
 .session-card .cost { color:var(--orange); font-weight:700; font-size:16px; }
 .session-card .info { display:flex; gap:16px; color:var(--text2); font-size:12px; flex-wrap:wrap; }
 .model-badge { display:inline-block; padding:2px 8px; border-radius:4px; font-size:11px; font-weight:600; }
-.model-badge.opus { background:rgba(168,85,247,0.2); color:var(--purple); }
-.model-badge.sonnet { background:rgba(59,130,246,0.2); color:var(--blue); }
-.model-badge.haiku { background:rgba(34,197,94,0.2); color:var(--green); }
+.model-badge.opus { background:rgba(138,65,35,0.2); color:var(--purple); }
+.model-badge.sonnet { background:rgba(226,147,115,0.2); color:var(--blue); }
+.model-badge.haiku { background:rgba(201,100,66,0.2); color:var(--green); }
 .proj-tabs { display:flex; gap:0; margin-bottom:24px; border-bottom:2px solid var(--border); }
 .proj-tab { padding:10px 20px; font-size:14px; font-weight:600; border:none; background:transparent; color:var(--text2); cursor:pointer; border-bottom:2px solid transparent; margin-bottom:-2px; }
 .proj-tab.active { color:var(--accent2); border-bottom-color:var(--accent); }
@@ -6060,7 +6083,7 @@ if (Object.keys(P.skills).length>0) {
   document.getElementById('skillsSection').innerHTML =
     '<div class="tools-section"><h3>Skills</h3><div class="tool-pills">' +
     Object.entries(P.skills).map(([n,c]) =>
-      '<div class="tool-pill" style="border:1px solid rgba(168,85,247,0.3)"><span style="color:var(--purple)">'+escHtml(n)+'</span><span class="count" style="color:var(--purple)">'+c+'x</span></div>'
+      '<div class="tool-pill" style="border:1px solid rgba(138,65,35,0.3)"><span style="color:var(--purple)">'+escHtml(n)+'</span><span class="count" style="color:var(--purple)">'+c+'x</span></div>'
     ).join('') + '</div></div>';
 }
 
@@ -6085,7 +6108,7 @@ let infoHtml = '';
 const agentTypes = Object.entries(P.agent_types || {});
 if (agentTypes.length > 0) {
   infoHtml += '<div class="info-card"><h4>Subagents</h4>' +
-    agentTypes.map(([t,c]) => '<span class="tag" style="background:rgba(99,102,241,0.15);color:var(--accent2)">'+escHtml(t)+' '+c+'x</span>').join('') +
+    agentTypes.map(([t,c]) => '<span class="tag" style="background:rgba(217,119,87,0.15);color:var(--accent2)">'+escHtml(t)+' '+c+'x</span>').join('') +
     '</div>';
 }
 const go = P.git_ops || {};
